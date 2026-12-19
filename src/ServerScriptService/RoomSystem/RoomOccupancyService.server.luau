@@ -1,5 +1,6 @@
 --!strict
 
+
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -131,6 +132,7 @@ end)
 
 task.spawn(function()
 	while script.Parent do
+		script:SetAttribute("TickCount", (script:GetAttribute("TickCount") or 0) + 1)
 		for _, Player in ipairs(Players:GetPlayers()) do
 			UpdatePlayer(Player)
 		end
