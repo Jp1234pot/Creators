@@ -27,7 +27,9 @@
 ## ROOM ZERO design additions
 
 - `docs/room-zero/VISUAL_PHENOMENA.md` records VP-001, **Atlas Drift** (working label), as a proposed future visual phenomenon based on the user's Rustudio web-rendering observation.
-- This is design documentation only. No ROOM ZERO implementation or technical root-cause verification has been performed.
+- `docs/room-zero/CROSS_TEAM_AND_INTERPRETATION_SYSTEMS.md` records proposed systems derived from a user-provided Gemini critique: cross-team blind spots, route-quarantine reframing, asymmetric interpretation, stale memory, deferred BRAINCELL contradictions, skepticism as an ambiguous signal, re-entry mismatch, inhabitant misattribution, mundane bureaucracy, and quiet environmental changes.
+- `docs/room-zero/GAMEPLAY_STRUCTURE_AND_SYSTEM_INVESTIGATION.md` records a second user-provided Gemini investigation covering the underdefined gameplay loop, missing navigation/communication/inspection/recovery systems, five candidate systems (Ledger Drift, Witnessed Silence, Contradiction Leases, Residual Cartography, and Convergence Seams), and multiplayer failure modes.
+- These are design investigations only. Their proposals are not approved baseline decisions, implemented systems, or mandatory features. The Convergence Seams proposal does not replace the current DREAD separation baseline.
 
 ## Active milestone
 
@@ -42,8 +44,3 @@
 ## Status discipline
 
 A design document is not an implementation. A source file is not proof of runtime behavior. A test is verified only when its procedure and result are recorded.
-
-## Additional ROOM ZERO proposals
-
-- `docs/room-zero/CROSS_TEAM_AND_INTERPRETATION_SYSTEMS.md` records proposed systems derived from a user-provided Gemini critique: cross-team blind spots, route-quarantine reframing, asymmetric interpretation, stale memory, deferred BRAINCELL contradictions, skepticism as an ambiguous signal, re-entry mismatch, inhabitant misattribution, mundane bureaucracy, and quiet environmental changes.
-- These are proposals only. They are not approved baseline decisions, implemented systems, or mandatory features. The document preserves design constraints and open questions for later review.
