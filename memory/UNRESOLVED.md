@@ -65,3 +65,15 @@ All remain unresolved. The follow-up reassessment does not approve a new baselin
 - What playtest evidence distinguishes engagement from mere time spent waiting or re-checking?
 
 All remain unresolved. Corridor 4B is a proposed prototype scenario, not an approved level or mechanic specification.
+
+
+### Operational leverage hypothesis
+
+- Can an optional observation in one room change a later decision in a useful but defeasible way?
+- What makes a later feature sufficiently related for a learned heuristic to transfer without implying a universal building rule?
+- Can players distinguish direct observation, interpretation, and the operating heuristic they choose to follow?
+- Can a confidence trap remain consequential but manageable, without becoming an unavoidable punishment?
+- Does investigation retain value on repeat runs while direct-route play remains fully viable?
+- Can players communicate these heuristics through spatial signals without voice/text chat or a mandatory clue log?
+
+All remain unresolved. `OPERATIONAL_LEVERAGE_HYPOTHESIS.md` is a design proposal, not an accepted gameplay system.
