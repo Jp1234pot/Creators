@@ -41,3 +41,16 @@ See the individual design documents for system-specific open engineering questio
 - Which inhabitants have functional roles beyond environmental presence?
 
 All items above remain unresolved. The Gemini-derived investigation is proposed material, not an accepted decision.
+
+### Gameplay loop reassessment
+
+- Can **Orient → Commit → Compare → Reconcile** sustain meaningful decisions during ordinary traversal without objectives, rewards, or mandatory interactions?
+- What expedition duration and pacing should be targeted, and what playtest evidence should determine it?
+- How can solo players and quiet parties participate meaningfully without voice chat?
+- How can learned player heuristics remain useful but non-deterministic?
+- What minimum bounded observation history is needed for environmental responses?
+- What rule interaction model and test coverage are needed before setting a maintainable rule-family ceiling?
+- Should rare Ledger Drift discrepancies be folded into existing room/building memory?
+- Should Convergence Seams ever extend or replace DREAD's current forward-displacement behavior?
+
+All remain unresolved. The follow-up reassessment does not approve a new baseline mechanic.
