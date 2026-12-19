@@ -24,6 +24,11 @@
 - RuStudio MCP connection, tool discovery, and permission enforcement.
 - ROOM ZERO gameplay systems.
 
+## ROOM ZERO design additions
+
+- `docs/room-zero/VISUAL_PHENOMENA.md` records VP-001, **Atlas Drift** (working label), as a proposed future visual phenomenon based on the user's Rustudio web-rendering observation.
+- This is design documentation only. No ROOM ZERO implementation or technical root-cause verification has been performed.
+
 ## Active milestone
 
 **C-002 — Creators Context Engine**
