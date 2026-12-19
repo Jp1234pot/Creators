@@ -120,11 +120,41 @@ function RoomManager.SetInactive(Room: Model): (boolean, string?)
 	return BasicRoom.Deactivate(Room)
 end
 
+local function ClearDoorLinks(Room: Model)
+	for _, Candidate in ipairs(ActiveRooms:GetChildren()) do
+		if not Candidate:IsA("Model") then
+			continue
+		end
+		local Doors = Candidate:FindFirstChild("Doors")
+		if not Doors or not Doors:IsA("Folder") then
+			continue
+		end
+		for _, Door in ipairs(Doors:GetChildren()) do
+			if not Door:IsA("Model") then
+				continue
+			end
+			local Link = Door:FindFirstChild("ConnectedRoom")
+			if Link and Link:IsA("ObjectValue") and (Link.Value == Room or Candidate == Room) then
+				Link.Value = nil
+				Door:SetAttribute("ConnectedRoomId", nil)
+				Door:SetAttribute("IsConnected", nil)
+			end
+		end
+		if Candidate == Room then
+			Candidate:SetAttribute("HasDoorConnection", nil)
+			Candidate:SetAttribute("ConnectedFromRoomId", nil)
+			Candidate:SetAttribute("ConnectedFromDoor", nil)
+		end
+	end
+end
+
 function RoomManager.Unload(Room: Model): (boolean, string?)
 	if Room.Parent ~= ActiveRooms
 		or Room:GetAttribute("IsGeneratedRoom") ~= true then
 		return false, "Room is not managed by RoomManager"
 	end
+
+	ClearDoorLinks(Room)
 
 	local RouteId = RouteManager.GetRoomRoute(Room)
 	if RouteId then
