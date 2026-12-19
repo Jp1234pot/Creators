@@ -44,6 +44,7 @@ Geometry is a functional first-pass blockout, not final art. The classroom has t
 - No frame-time or FPS benchmark has been completed. No performance improvement is claimed.
 - The room templates use anchored parts and simple materials. Visual inspection was blocked because Rustudio reported that its window was in the background.
 - Door links are now represented by a server-side ObjectValue and are cleared when either connected room is unloaded.
+- Occupancy polling no longer auto-enters arbitrary rooms elsewhere on a route. An untracked player may only be discovered inside the route's current room; leaving a tracked room requires a future authorized transition path.
 
 ## Next engineering gates
 
