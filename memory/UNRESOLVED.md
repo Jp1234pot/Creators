@@ -27,3 +27,17 @@ This file tracks open questions. An item should be removed only when its resolut
 ## ROOM ZERO
 
 See the individual design documents for system-specific open engineering questions.
+
+### Gameplay structure investigation
+
+- What is the expedition's purpose or exit condition, if any?
+- What player decisions should sustain engagement during uneventful exploration?
+- Which navigation, communication, inspection, and recovery affordances are necessary?
+- What is the maximum permitted cross-team influence?
+- Should DREAD separation remain a fixed forward displacement, or may a later design support convergence-based reunion?
+- How should shared BRAINCELL use relate to individualized perceptual exposure?
+- Which observations should expose provenance without revealing definitive truth?
+- What information may persist between expeditions, and who may contribute to it?
+- Which inhabitants have functional roles beyond environmental presence?
+
+All items above remain unresolved. The Gemini-derived investigation is proposed material, not an accepted decision.
