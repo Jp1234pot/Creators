@@ -1,76 +1,139 @@
 --!strict
 
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RoomSystem = script.Parent
-local OccupancyManager = require(RoomSystem:WaitForChild("OccupancyManager"))
 local RouteManager = require(RoomSystem:WaitForChild("RouteManager"))
 local DoorManager = require(RoomSystem:WaitForChild("DoorManager"))
+local OccupancyManager = require(RoomSystem:WaitForChild("OccupancyManager"))
 
 local Remotes = ReplicatedStorage:WaitForChild("RoomSystem"):WaitForChild("Remotes")
-local RequestRoomEntry = Remotes:WaitForChild("RequestRoomEntry") :: RemoteEvent
 local RoomState = Remotes:WaitForChild("RoomState") :: RemoteEvent
 
-local Accumulator = 0
-local UpdateInterval = 0.5
-local MaxEntryDistance = 12
+local POLL_INTERVAL = 0.15
+local EXIT_RADIUS = 6
+local SEND_COOLDOWN = 1
+local LastNotice: {[Player]: number} = {}
+local TransitionLock: {[Player]: boolean} = {}
 
-local function HandleEntry(Player: Player, DoorName: any)
-	if typeof(DoorName) ~= "string" or #DoorName < 1 or #DoorName > 48 then
-		return
-	end
-
-	local RouteId = OccupancyManager.GetPlayerRoute(Player)
-	local SourceRoom = OccupancyManager.GetRoom(Player)
-	if not RouteId or not SourceRoom then
-		return
-	end
-
-	local TargetRoom = DoorManager.GetConnectedRoom(SourceRoom, DoorName)
-	if not TargetRoom or RouteManager.GetRoomRoute(TargetRoom) ~= RouteId then
-		return
-	end
-
-	local Character = Player.Character
-	local Root = Character and Character:FindFirstChild("HumanoidRootPart")
-	local Points = TargetRoom:FindFirstChild("Points")
-	local EntryPoint = Points and Points:FindFirstChild("EntryPoint")
-	if not Root or not Root:IsA("BasePart")
-		or not EntryPoint or not EntryPoint:IsA("BasePart") then
-		return
-	end
-
-	if (Root.Position - EntryPoint.Position).Magnitude > MaxEntryDistance then
-		return
-	end
-
-	local Entered = OccupancyManager.Enter(Player, TargetRoom)
-	if not Entered then
-		return
-	end
-
-	RouteManager.SetCurrentRoom(RouteId, TargetRoom)
-	RoomState:FireClient(Player, TargetRoom.Name)
+local function Send(Player: Player, Status: string, Room: Model?, Reason: string?)
+	RoomState:FireClient(Player, {
+		Status = Status,
+		RoomName = Room and Room.Name or nil,
+		Reason = Reason,
+	})
 end
 
-RequestRoomEntry.OnServerEvent:Connect(HandleEntry)
+local function GetRoot(Player: Player): BasePart?
+	local Character = Player.Character
+	local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+	if Root and Root:IsA("BasePart") then
+		return Root
+	end
+	return nil
+end
+
+local function Notify(Player: Player, Status: string, Room: Model?, Reason: string?)
+	local Now = os.clock()
+	if Now - (LastNotice[Player] or 0) < SEND_COOLDOWN then
+		return
+	end
+	LastNotice[Player] = Now
+	Send(Player, Status, Room, Reason)
+end
+
+local function TryDoorTransition(Player: Player, SourceRoom: Model, Root: BasePart, RouteId: string): boolean
+	local Doors = SourceRoom:FindFirstChild("Doors")
+	if not Doors or not Doors:IsA("Folder") then
+		return false
+	end
+
+	for _, Door in ipairs(Doors:GetChildren()) do
+		if not Door:IsA("Model") then
+			continue
+		end
+		local ExitPoint = DoorManager.GetExitPoint(SourceRoom, Door.Name)
+		if not ExitPoint or (Root.Position - ExitPoint.Position).Magnitude > EXIT_RADIUS then
+			continue
+		end
+
+		local TargetRoom = DoorManager.GetConnectedRoom(SourceRoom, Door.Name)
+		if not TargetRoom then
+			continue
+		end
+		if RouteManager.GetRoomRoute(TargetRoom) ~= RouteId then
+			Notify(Player, "Blocked", SourceRoom, "That doorway is not part of your team's route.")
+			return false
+		end
+
+		local Entered, Error = OccupancyManager.Enter(Player, TargetRoom)
+		if not Entered then
+			if Error == "Room is at capacity" then
+				Notify(Player, "Blocked", SourceRoom, "The next room is currently full.")
+			end
+			return false
+		end
+
+		local Updated, UpdateError = RouteManager.SetCurrentRoom(RouteId, TargetRoom)
+		if not Updated then
+			OccupancyManager.Leave(Player)
+			local RootSource = SourceRoom:FindFirstChild("Bounds")
+			if RootSource and RootSource:IsA("BasePart") then
+				Root.CFrame = RootSource.CFrame
+				OccupancyManager.Enter(Player, SourceRoom)
+			end
+			warn("[RoomTransition] Route update failed: " .. tostring(UpdateError))
+			return false
+		end
+
+		Send(Player, "Entered", TargetRoom, nil)
+		return true
+	end
+	return false
+end
+
+local function UpdatePlayer(Player: Player)
+	local RouteId = OccupancyManager.GetPlayerRoute(Player)
+	if not RouteId then
+		return
+	end
+	local Root = GetRoot(Player)
+	if not Root then
+		return
+	end
+
+	local CurrentRoom = OccupancyManager.GetRoom(Player)
+	if not CurrentRoom then
+		local Ok = OccupancyManager.UpdatePlayer(Player)
+		if Ok then
+			Send(Player, "Entered", OccupancyManager.GetRoom(Player), nil)
+		end
+		return
+	end
+
+	if TransitionLock[Player] then
+		return
+	end
+	TransitionLock[Player] = true
+	local Ok, Error = pcall(TryDoorTransition, Player, CurrentRoom, Root, RouteId)
+	TransitionLock[Player] = nil
+	if not Ok then
+		warn("[RoomTransition] " .. tostring(Error))
+	end
+end
 
 Players.PlayerRemoving:Connect(function(Player)
+	LastNotice[Player] = nil
+	TransitionLock[Player] = nil
 	OccupancyManager.RemovePlayer(Player)
 end)
 
-RunService.Heartbeat:Connect(function(DeltaTime)
-	Accumulator += DeltaTime
-	if Accumulator < UpdateInterval then
-		return
-	end
-	Accumulator = 0
-
-	for _, Player in ipairs(Players:GetPlayers()) do
-		if not OccupancyManager.GetRoom(Player) then
-			OccupancyManager.UpdatePlayer(Player)
+task.spawn(function()
+	while script.Parent do
+		for _, Player in ipairs(Players:GetPlayers()) do
+			UpdatePlayer(Player)
 		end
+		task.wait(POLL_INTERVAL)
 	end
 end)
