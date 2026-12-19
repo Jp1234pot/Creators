@@ -42,3 +42,8 @@
 ## Status discipline
 
 A design document is not an implementation. A source file is not proof of runtime behavior. A test is verified only when its procedure and result are recorded.
+
+## Additional ROOM ZERO proposals
+
+- `docs/room-zero/CROSS_TEAM_AND_INTERPRETATION_SYSTEMS.md` records proposed systems derived from a user-provided Gemini critique: cross-team blind spots, route-quarantine reframing, asymmetric interpretation, stale memory, deferred BRAINCELL contradictions, skepticism as an ambiguous signal, re-entry mismatch, inhabitant misattribution, mundane bureaucracy, and quiet environmental changes.
+- These are proposals only. They are not approved baseline decisions, implemented systems, or mandatory features. The document preserves design constraints and open questions for later review.
