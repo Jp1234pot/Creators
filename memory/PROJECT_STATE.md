@@ -44,3 +44,7 @@
 ## Status discipline
 
 A design document is not an implementation. A source file is not proof of runtime behavior. A test is verified only when its procedure and result are recorded.
+
+## Gameplay loop reassessment
+
+- `docs/room-zero/GAMEPLAY_LOOP_REASSESSMENT.md` records a follow-up Gemini reassessment proposing the candidate loop **Orient → Commit → Compare → Reconcile**, skill without mastery, a lossy environmental observation model, and multiplayer as non-convergent testimony. It also rejects standalone Contradiction Leases and the proposed Witnessed Silence scope, defers Residual Cartography, narrows Ledger Drift, and retains Convergence Seams for evaluation only. All remain proposals; no implementation is authorized.
