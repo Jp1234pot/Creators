@@ -50,3 +50,11 @@ A design document is not an implementation. A source file is not proof of runtim
 - `docs/room-zero/GAMEPLAY_LOOP_REASSESSMENT.md` records a follow-up Gemini reassessment proposing the candidate loop **Orient → Commit → Compare → Reconcile**, skill without mastery, a lossy environmental observation model, and multiplayer as non-convergent testimony. It also rejects standalone Contradiction Leases and the proposed Witnessed Silence scope, defers Residual Cartography, narrows Ledger Drift, and retains Convergence Seams for evaluation only. All remain proposals; no implementation is authorized.
 
 - `docs/room-zero/CORRIDOR_4B_PLAYABLE_HYPOTHESIS_REVIEW.md` records a user-provided Gemini scenario and review. It demonstrates possible silent coordination and unresolved testimony, but does not yet demonstrate a sustainable exploration loop. Mark, the stain, the door discrepancy, and the scenario layout remain proposals; no mechanics are approved or implemented.
+
+
+## Operational leverage hypothesis
+
+- `docs/room-zero/OPERATIONAL_LEVERAGE_HYPOTHESIS.md` records a user-provided redesign of Corridor 4B: optional inspection should provide actionable, fallible information that can influence later decisions without granting progression or making inspection mandatory.
+- The review distinguishes direct observation, player interpretation, and the operating heuristic chosen from that interpretation. It also identifies evidence limits for the door, connector loop, and damp stain, and requires conditional rather than universal transfer.
+- The Skipper, Mapper, and Reader are treated as possible emergent priorities, not classes or fixed roles.
+- This remains a proposed hypothesis. No mechanic, level, reward, clue log, or implementation is approved or claimed.
