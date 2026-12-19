@@ -5,25 +5,34 @@
 **Project:** Creators  
 **Game:** PROJECT: ROOM ZERO  
 **Branch:** `feature/creators-foundation`  
-**State:** Documentation foundation in progress.
+**State:** Foundation documentation and C-002 context-engine specification drafted.
 
 ## Verified repository facts
 
 - The repository is private.
 - The default branch is `main`.
-- The initial README exists.
-- This foundation work is being prepared on a feature branch.
+- The foundation branch exists and contains the initial project documentation.
+- `docs/CONTEXT_ENGINE.md` defines the C-002 context-engine contract and acceptance criteria.
 
 ## Not yet implemented or verified
 
-- Creators backend.
-- OpenAI API integration.
-- Model selector and usage telemetry.
+- Creators backend or context-engine runtime.
+- OpenAI API integration, model selector, and usage telemetry.
 - Persistent conversation storage.
 - Independent GitHub authentication for the Creators backend.
-- RuStudio MCP connection.
-- MCP tool discovery and permission enforcement.
+- Live repository retrieval by a Creators backend.
+- RuStudio MCP connection, tool discovery, and permission enforcement.
 - ROOM ZERO gameplay systems.
+
+## Active milestone
+
+**C-002 — Creators Context Engine**
+
+- Specification: drafted in `docs/CONTEXT_ENGINE.md`.
+- Implementation: not started.
+- Verification: not run.
+- Next prerequisite: select backend runtime and deployment target.
+- Credential: not required for specification or mock-based development. Create a repository-limited fine-grained token only when the backend secret configuration and live GitHub adapter are ready.
 
 ## Status discipline
 
