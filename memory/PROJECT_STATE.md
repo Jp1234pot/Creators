@@ -48,3 +48,5 @@ A design document is not an implementation. A source file is not proof of runtim
 ## Gameplay loop reassessment
 
 - `docs/room-zero/GAMEPLAY_LOOP_REASSESSMENT.md` records a follow-up Gemini reassessment proposing the candidate loop **Orient → Commit → Compare → Reconcile**, skill without mastery, a lossy environmental observation model, and multiplayer as non-convergent testimony. It also rejects standalone Contradiction Leases and the proposed Witnessed Silence scope, defers Residual Cartography, narrows Ledger Drift, and retains Convergence Seams for evaluation only. All remain proposals; no implementation is authorized.
+
+- `docs/room-zero/CORRIDOR_4B_PLAYABLE_HYPOTHESIS_REVIEW.md` records a user-provided Gemini scenario and review. It demonstrates possible silent coordination and unresolved testimony, but does not yet demonstrate a sustainable exploration loop. Mark, the stain, the door discrepancy, and the scenario layout remain proposals; no mechanics are approved or implemented.
