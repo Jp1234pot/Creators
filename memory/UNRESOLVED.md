@@ -54,3 +54,14 @@ All items above remain unresolved. The Gemini-derived investigation is proposed 
 - Should Convergence Seams ever extend or replace DREAD's current forward-displacement behavior?
 
 All remain unresolved. The follow-up reassessment does not approve a new baseline mechanic.
+
+### Corridor 4B playable hypothesis
+
+- Does ordinary inspection provide information that changes later route decisions, or do players rationally ignore it?
+- Can position and flashlight aim communicate enough without voice/text chat or a dedicated Mark system?
+- Does the door-state disagreement read as intentional ambiguity, a mundane self-closer, player memory error, or a software defect?
+- Does the damp stain contribute anything beyond attracting attention?
+- Do optional inspections remain relevant on repeat runs, or does the forward route dominate?
+- What playtest evidence distinguishes engagement from mere time spent waiting or re-checking?
+
+All remain unresolved. Corridor 4B is a proposed prototype scenario, not an approved level or mechanic specification.
