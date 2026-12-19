@@ -1,10 +1,10 @@
 # ROOM ZERO room foundation
 
-This branch mirrors the current Rustudio room-system source and records the room-template blockout pass.
+This branch mirrors the verified room-system source and records the current template blockout pass. The Roblox place itself and template geometry remain in the Rustudio place; this repository contains source and documentation, not a serialized place file.
 
 ## Runtime hierarchy
 
-- `ServerStorage/RoomTemplates`: authored templates, grouped by size/category.
+- `ServerStorage/RoomTemplates`: seven authored templates grouped by category.
 - `Workspace/ActiveRooms`: generated room instances only.
 - `ServerScriptService/RoomSystem`: registry, generation, route, door, object, occupancy and controller modules.
 - `ReplicatedStorage/RoomSystem/Remotes`: reserved room-entry and room-state remotes. They are not yet wired into a client transition flow.
@@ -21,24 +21,34 @@ This branch mirrors the current Rustudio room-system source and records the room
 | ElevatorHall_01 | 26 x 12 x 20 | 31 | Three elevator fronts, call panels, bench and directory |
 | Arcade_01 | 26 x 10 x 20 | 41 | Five cabinet blockouts, counter and lounge seats |
 
-Geometry is intentionally built from anchored parts with simple materials. This is a functional blockout, not final art. The classroom has the highest part count and should be a first candidate for later mesh/union or repeated-prop optimization after visual review.
+Geometry is a functional first-pass blockout, not final art. The classroom has the highest part count and remains an optimization candidate after visual review. Counts are recorded from the modeling pass and have not yet been independently recounted after recovery.
 
-## Performance and correctness notes
+## Verified engineering state
 
-- Room templates are stored in ServerStorage and cloned only when generated.
-- Room occupancy scans at 4 Hz, not every frame. This is a provisional baseline, not a proven FPS guarantee.
-- Room bounds are non-colliding, non-touching and non-queryable; they are tracking volumes only.
-- Room geometry uses anchored parts. No per-part heartbeat loops or per-frame client effects are introduced here.
-- Strict Luau compilation was checked for RoomManager, DoorManager, OccupancyManager and RoomOccupancyService.
-- The current persistent test runner reports 4/6 passing. Two failures remain unresolved in its controller initialization and unload cleanup cases. Do not treat the test suite as green.
-- No multiplayer Play-mode occupancy/transition test or device FPS benchmark has been completed.
-- Door connections currently store one-way source metadata. A server-authoritative transition bridge, adjacency checks and robust route assignment are still outstanding.
-- Room template art is local to the Rustudio place at this stage; this repository branch contains the runtime source and this layout record, not a serialized place file or imported assets.
+- RoomRegistry validated all 7 templates with no registry errors.
+- Room lifecycle test passed: Ready -> Active -> Inactive.
+- Door generation/alignment passed with position error 0 and facing dot -1.
+- Route isolation and route-aware generation passed.
+- Object registration, lookup, state change and duplicate rejection passed.
+- Unload cleanup passed for controller, object and route references.
+- Additional V3 test passed: unloading a connected target clears its inbound door link and permits the source door to generate a replacement.
+- The isolated V3 regression run completed **7/7 passing** after the recovery and link-cleanup changes.
+- DoorManager and RoomManager both compiled with the Roblox Luau compiler after their latest edits.
+
+## Known limits
+
+- The RoomOccupancyService remains the older occupancy polling script. No client door-transition bridge is wired.
+- RouteManager supports route creation and room ownership, but no expedition/team assignment system currently assigns real players to routes.
+- Occupancy and capacity behavior have not been validated with multiple live players.
+- Play mode did not start in the current Rustudio session, so multiplayer runtime behavior remains unverified.
+- No frame-time or FPS benchmark has been completed. No performance improvement is claimed.
+- The room templates use anchored parts and simple materials. Visual inspection was blocked because Rustudio reported that its window was in the background.
+- Door links are now represented by a server-side ObjectValue and are cleared when either connected room is unloaded.
 
 ## Next engineering gates
 
-1. Resolve and rerun the isolated room lifecycle/unload tests with fresh module instances.
-2. Add route assignment and server-authoritative room transition validation.
-3. Test occupancy, capacity, cleanup and route isolation in Play mode with multiple players.
-4. Profile baseline frame time and script cost on representative low-end hardware before claiming any optimization.
-5. Refine room silhouettes, lighting, prop scale, walkable clearance and visual identity after user review.
+1. Implement a real expedition/team route-assignment source.
+2. Add a server-authoritative door transition bridge, including source-exit and target-entry proximity checks, cooldowns and capacity feedback.
+3. Validate occupancy, capacity, cleanup and route isolation in a working Play session with multiple players.
+4. Review room geometry, marker orientation, door clearance, lighting and prop collisions visually.
+5. Profile frame time and script cost on representative low-end hardware before making optimization claims.
