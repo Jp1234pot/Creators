@@ -11,6 +11,7 @@ local DoorManager = {}
 local function IsGeneratedRoom(Room: Model): boolean
 	return Room.Parent == ActiveRooms
 		and Room:GetAttribute("IsGeneratedRoom") == true
+		and Room:GetAttribute("RoomState") ~= "Unloading"
 end
 
 local function GetDoor(Room: Model, DoorName: string): Model?
@@ -45,6 +46,14 @@ local function GetEntryPoint(Room: Model): BasePart?
 	local EntryPoint = Points:FindFirstChild("EntryPoint")
 	if EntryPoint and EntryPoint:IsA("BasePart") then
 		return EntryPoint
+	end
+	return nil
+end
+
+local function GetConnectionValue(Door: Model): ObjectValue?
+	local Value = Door:FindFirstChild("ConnectedRoom")
+	if Value and Value:IsA("ObjectValue") then
+		return Value
 	end
 	return nil
 end
@@ -106,13 +115,14 @@ function DoorManager.Connect(
 	local PivotToEntry = TargetRoom:GetPivot():ToObjectSpace(EntryPoint.CFrame)
 	TargetRoom:PivotTo(TargetEntry * PivotToEntry:Inverse())
 
-	local Link = SourceDoor:FindFirstChild("ConnectedRoom")
-	if not Link then
-		Link = Instance.new("ObjectValue")
-		Link.Name = "ConnectedRoom"
-		Link.Parent = SourceDoor
+	local Connection = GetConnectionValue(SourceDoor)
+	if not Connection then
+		Connection = Instance.new("ObjectValue")
+		Connection.Name = "ConnectedRoom"
+		Connection.Parent = SourceDoor
 	end
-	(Link :: ObjectValue).Value = TargetRoom
+	Connection.Value = TargetRoom
+
 	SourceDoor:SetAttribute("ConnectedRoomId", TargetRoom:GetAttribute("RoomId"))
 	SourceDoor:SetAttribute("IsConnected", true)
 	SourceRoom:SetAttribute("HasDoorConnection", true)
@@ -121,6 +131,22 @@ function DoorManager.Connect(
 	TargetRoom:SetAttribute("ConnectedFromDoor", DoorName)
 
 	return true, nil
+end
+
+function DoorManager.GetConnectedRoom(SourceRoom: Model, DoorName: string): Model?
+	if not IsGeneratedRoom(SourceRoom) then
+		return nil
+	end
+	local Door = GetDoor(SourceRoom, DoorName)
+	if not Door or Door:GetAttribute("IsConnected") ~= true then
+		return nil
+	end
+	local Connection = GetConnectionValue(Door)
+	local Target = Connection and Connection.Value
+	if Target and Target:IsA("Model") and IsGeneratedRoom(Target) then
+		return Target
+	end
+	return nil
 end
 
 function DoorManager.GenerateFromDoor(
@@ -188,21 +214,6 @@ end
 
 function DoorManager.GetExitPoint(Room: Model, DoorName: string): BasePart?
 	return GetExitPoint(Room, DoorName)
-end
-
-function DoorManager.GetConnectedRoom(Room: Model, DoorName: string): Model?
-	local Door = GetDoor(Room, DoorName)
-	if not Door or Door:GetAttribute("IsConnected") ~= true then
-		return nil
-	end
-	local Link = Door:FindFirstChild("ConnectedRoom")
-	if Link and Link:IsA("ObjectValue") then
-		local Target = Link.Value
-		if Target and Target:IsA("Model") and IsGeneratedRoom(Target) then
-			return Target
-		end
-	end
-	return nil
 end
 
 return DoorManager
