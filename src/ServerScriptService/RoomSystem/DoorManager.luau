@@ -106,6 +106,13 @@ function DoorManager.Connect(
 	local PivotToEntry = TargetRoom:GetPivot():ToObjectSpace(EntryPoint.CFrame)
 	TargetRoom:PivotTo(TargetEntry * PivotToEntry:Inverse())
 
+	local Link = SourceDoor:FindFirstChild("ConnectedRoom")
+	if not Link then
+		Link = Instance.new("ObjectValue")
+		Link.Name = "ConnectedRoom"
+		Link.Parent = SourceDoor
+	end
+	(Link :: ObjectValue).Value = TargetRoom
 	SourceDoor:SetAttribute("ConnectedRoomId", TargetRoom:GetAttribute("RoomId"))
 	SourceDoor:SetAttribute("IsConnected", true)
 	SourceRoom:SetAttribute("HasDoorConnection", true)
@@ -181,6 +188,21 @@ end
 
 function DoorManager.GetExitPoint(Room: Model, DoorName: string): BasePart?
 	return GetExitPoint(Room, DoorName)
+end
+
+function DoorManager.GetConnectedRoom(Room: Model, DoorName: string): Model?
+	local Door = GetDoor(Room, DoorName)
+	if not Door or Door:GetAttribute("IsConnected") ~= true then
+		return nil
+	end
+	local Link = Door:FindFirstChild("ConnectedRoom")
+	if Link and Link:IsA("ObjectValue") then
+		local Target = Link.Value
+		if Target and Target:IsA("Model") and IsGeneratedRoom(Target) then
+			return Target
+		end
+	end
+	return nil
 end
 
 return DoorManager
