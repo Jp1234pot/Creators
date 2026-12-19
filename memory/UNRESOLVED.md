@@ -4,7 +4,7 @@ This file tracks open questions. An item should be removed only when its resolut
 
 ## Creators
 
-- Which backend runtime and deployment target should be used?
+- Which backend runtime and deployment target should be used for C-002?
 - Which currently available OpenAI API model(s) meet the required tool-calling and context needs?
 - What is the intended user interface and authentication model?
 - What storage is required beyond the Git repository and conversation state?
@@ -12,8 +12,9 @@ This file tracks open questions. An item should be removed only when its resolut
 
 ## GitHub
 
-- Which authentication method will the Creators backend use: fine-grained token for a prototype or GitHub App for longer-term use?
-- Which exact repository permissions are required for each operation?
+- For the first live backend prototype, should authentication use a fine-grained personal access token, with a GitHub App considered for longer-term multi-user deployment?
+- What credential rotation and revocation procedure should be used?
+- C-002's initial permission boundary is specified as repository-scoped Contents: Read-only. Additional permissions require a separate reviewed milestone.
 
 ## RuStudio MCP
 
