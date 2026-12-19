@@ -179,33 +179,23 @@ function OccupancyManager.UpdatePlayer(Player: Player): (boolean, string?)
 	end
 
 	local Current = PlayerRooms[Player]
-	if Current and IsValidRoom(Current)
-		and RouteManager.GetRoomRoute(Current) == RouteId
-		and IsInside(Current, Root.Position) then
-		return true, nil
-	end
-
-	local BestRoom: Model? = nil
-	local BestVolume = math.huge
-	for _, Room in ipairs(RouteManager.GetRooms(RouteId)) do
-		if IsValidRoom(Room) and IsInside(Room, Root.Position) then
-			local Bounds = Room:FindFirstChild("Bounds")
-			if Bounds and Bounds:IsA("BasePart") then
-				local Volume = Bounds.Size.X * Bounds.Size.Y * Bounds.Size.Z
-				if Volume < BestVolume then
-					BestVolume = Volume
-					BestRoom = Room
-				end
-			end
+	if Current then
+		if IsValidRoom(Current)
+			and RouteManager.GetRoomRoute(Current) == RouteId
+			and IsInside(Current, Root.Position) then
+			return true, nil
 		end
+		OccupancyManager.Leave(Player)
+		return false, "Player left the tracked room without an authorized transition"
 	end
 
-	if BestRoom then
-		return OccupancyManager.Enter(Player, BestRoom)
+	local RouteCurrent = RouteManager.GetCurrentRoom(RouteId)
+	if RouteCurrent and RouteManager.GetRoomRoute(RouteCurrent) == RouteId
+		and IsInside(RouteCurrent, Root.Position) then
+		return OccupancyManager.Enter(Player, RouteCurrent)
 	end
 
-	OccupancyManager.Leave(Player)
-	return false, "Player is outside tracked rooms"
+	return false, "Player is not inside the route's current room"
 end
 
 function OccupancyManager.CleanupRoom(Room: Model)
