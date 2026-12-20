@@ -57,3 +57,14 @@ Geometry is a functional first-pass blockout, not final art. The classroom has t
 3. Validate occupancy, capacity, cleanup and route isolation in a working multi-player Play session.
 4. Review room geometry, marker orientation, door clearance, lighting and prop collisions visually.
 5. Profile frame time and script cost on representative low-end hardware before making optimization claims.
+
+
+## Expedition lifecycle integration
+
+- Added `ExpeditionService` as a server-owned lifecycle API. `StartExpedition(id, members, startRoomId?)` creates a logical team identity, one route, and a generated starting room (defaults to `MainHall_01`). Each expedition receives a separate world slot with 512-stud spacing.
+- The service validates connected and unique members, rejects players already assigned to another expedition, registers the team, assigns the route, and attaches character lifecycle handling.
+- Character spawn and respawn are moved to the expedition route's current room EntryPoint; occupancy is then registered through `OccupancyManager`.
+- `AddPlayer`, `RemovePlayer`, `EndExpedition`, `GetPlayerExpedition`, and `GetExpedition` provide the server-side lifecycle surface. Player departure detaches team and route state; the last member leaving ends and cleans up the expedition.
+- Added `ExpeditionLifecycleTests`. In the current one-client Rustudio Play session, **11/11 exercised checks passed**, including start-room creation, route assignment, initial occupancy, duplicate-session rejection, cross-team route rejection, respawn recovery, and shutdown cleanup.
+- The test suite supports a two-player branch, but it was **not exercised** because the current Play session had only one connected player. Concurrent multi-player route isolation remains unverified.
+- No matchmaking, lobby UI, party invitation flow, or Roblox `Teams` instances have been added. The current place has no existing lobby/team implementation. The intended integration point is a trusted server lobby/controller calling `StartExpedition` with its validated player roster.
