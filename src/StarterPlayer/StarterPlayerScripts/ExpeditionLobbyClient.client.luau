@@ -41,11 +41,11 @@ local function label(name: string, text: string, height: number, order: number):
  item.LayoutOrder=order item.Parent=Panel
  return item
 end
-local function button(name: string, text: string, order: number, callback: ()->()): TextButton
+local function button(name: string, text: string, order: number, callback: ()->(), parent: Instance?): TextButton
  local item=Instance.new("TextButton")
  item.Name=name item.Size=UDim2.new(1,0,0,34) item.BackgroundColor3=Color3.fromRGB(61,75,65)
  item.BorderSizePixel=0 item.TextColor3=Color3.fromRGB(245,243,230) item.TextSize=14
- item.Font=Enum.Font.GothamMedium item.Text=text item.LayoutOrder=order item.Parent=Panel
+ item.Font=Enum.Font.GothamMedium item.Text=text item.LayoutOrder=order item.Parent=parent or Panel
  local c=Instance.new("UICorner") c.CornerRadius=UDim.new(0,6) c.Parent=item
  item.Activated:Connect(callback)
  return item
@@ -66,6 +66,7 @@ local Decline: TextButton
 local InviteHeader: TextLabel
 local Notice=label("Notice","",25,12)
 local InviteButtons: {TextButton}={}
+local InviteList: ScrollingFrame
 local function clearInvites()
  for _, item in ipairs(InviteButtons) do item:Destroy() end
  table.clear(InviteButtons)
@@ -100,11 +101,11 @@ local function refresh()
    if candidate~=LocalPlayer then
     local member=false
     for _, data in ipairs(Party.Members) do if data.UserId==candidate.UserId then member=true break end end
-    if not member and #InviteButtons < 3 then
+    if not member then
      local target=candidate
      local b=button("Invite_"..tostring(target.UserId),"Invite "..target.DisplayName,13+#InviteButtons,function()
       Remote:FireServer({Action="Invite",TargetUserId=target.UserId})
-     end)
+     end,InviteList)
      table.insert(InviteButtons,b)
     end
    end
@@ -128,6 +129,21 @@ Decline=button("Decline","Decline Invitation",10,function()
  Invitation=nil refresh()
 end)
 InviteHeader=label("InviteHeader","AVAILABLE PLAYERS",22,11)
+InviteList=Instance.new("ScrollingFrame")
+InviteList.Name="InviteList"
+InviteList.Size=UDim2.new(1,0,0,96)
+InviteList.BackgroundTransparency=1
+InviteList.BorderSizePixel=0
+InviteList.ScrollBarThickness=4
+InviteList.AutomaticCanvasSize=Enum.AutomaticSize.Y
+InviteList.CanvasSize=UDim2.new(0,0,0,0)
+InviteList.ScrollingDirection=Enum.ScrollingDirection.Y
+InviteList.LayoutOrder=12
+InviteList.Parent=Panel
+local InviteLayout=Instance.new("UIListLayout")
+InviteLayout.Padding=UDim.new(0,5)
+InviteLayout.SortOrder=Enum.SortOrder.LayoutOrder
+InviteLayout.Parent=InviteList
 Remote.OnClientEvent:Connect(function(data)
  if typeof(data)~="table" then return end
  if data.Type=="State" then
