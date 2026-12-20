@@ -8,7 +8,7 @@ This branch mirrors the verified room-system source and records the current temp
 - `Workspace/ActiveRooms`: generated room instances only.
 - `ServerScriptService/RoomSystem`: registry, generation, route, door, object, occupancy, team-route assignment and controller modules.
 - `StarterPlayer/StarterPlayerScripts/RoomTransitionClient`: small client feedback layer for server-confirmed room entry or capacity blocks.
-- `ReplicatedStorage/RoomSystem/Remotes`: reserved room-entry and room-state remotes. They are not yet wired into a client transition flow.
+- `ReplicatedStorage/RoomSystem/Remotes`: `RoomState` is used for server-confirmed client feedback; `RequestRoomEntry` remains reserved and unused.
 
 ## Current templates
 
@@ -34,25 +34,26 @@ Geometry is a functional first-pass blockout, not final art. The classroom has t
 - Unload cleanup passed for controller, object and route references.
 - Additional V3 test passed: unloading a connected target clears its inbound door link and permits the source door to generate a replacement.
 - The isolated V3 regression run completed **7/7 passing** after the recovery and link-cleanup changes.
-- DoorManager and RoomManager both compiled with the Roblox Luau compiler after their latest edits.
+- BasicRoom, RoomManager, RoomRegistry, RouteManager, DoorManager, ObjectManager, OccupancyManager, RoomOccupancyService and RouteAssignmentService all compiled with the Roblox Luau compiler in the current Rustudio place.
+- A single-player Play-mode integration probe passed: a server Script registered the player to a route, generated a connected target room, established initial occupancy, then moved the player to the connected exit. The running RoomOccupancyService detected the transition and updated both player occupancy and the route's current room to the target.
 
 ## Known limits
 
-- `RouteAssignmentService` now exposes server-only team membership registration and route assignment APIs. It validates that a player's registered team matches the route's TeamId before assigning occupancy. The actual expedition lobby/team system is not implemented and must call these APIs from trusted server code.
-- `RoomOccupancyService` now polls at 0.15-second intervals, discovers initial occupancy only in the route's current room, and attempts a transition when the player is near a connected door's ExitPoint. It verifies route ownership and target-room occupancy before advancing the route's current room.
+- `RouteAssignmentService` exposes server-only team membership registration and route assignment APIs. It validates that a player's registered team matches the route's TeamId before assigning occupancy. The actual expedition lobby/team system is not implemented and must call these APIs from trusted server code.
+- `RoomOccupancyService` polls at 0.15-second intervals, discovers initial occupancy only in the route's current room, and attempts a transition when the player is near a connected door's ExitPoint. It verifies route ownership and target-room occupancy before advancing the route's current room.
 - `RoomTransitionClient` displays brief feedback sent by the server. It does not decide or authorize transitions.
 - RouteManager supports route creation and room ownership, but no expedition/team assignment system currently assigns real players to routes.
-- Occupancy and capacity behavior have not been validated with multiple live players. A single-player transition probe confirmed route assignment and direct occupancy API behavior, but the automatic polling transition did not complete reliably in the current test. Treat automatic door traversal as unverified and keep it behind further testing.
-- Play mode did not start in the current Rustudio session, so multiplayer runtime behavior remains unverified.
+- The automatic door transition is now verified for one player in a Play session. Multi-player occupancy, capacity contention, cross-team isolation and concurrent transitions remain unverified.
+- The current Play probe used one client. It does not establish that multiple players on different routes remain isolated under concurrent movement.
 - No frame-time or FPS benchmark has been completed. No performance improvement is claimed.
-- The room templates use anchored parts and simple materials. Visual inspection was blocked because Rustudio reported that its window was in the background.
-- Door links are now represented by a server-side ObjectValue and are cleared when either connected room is unloaded.
-- Occupancy polling no longer auto-enters arbitrary rooms elsewhere on a route. An untracked player may only be discovered inside the route's current room; leaving a tracked room requires a future authorized transition path.
+- The room templates use anchored parts and simple materials. Their visual quality, door clearance, lighting and prop collisions still need a deliberate visual review.
+- Door links are represented by a server-side ObjectValue and are cleared when either connected room is unloaded.
+- Occupancy polling no longer auto-enters arbitrary rooms elsewhere on a route. An untracked player may only be discovered inside the route's current room; leaving a tracked room requires an authorized connected-door transition path.
 
 ## Next engineering gates
 
 1. Connect the real expedition/team lobby to RouteAssignmentService and establish the starting room/route lifecycle.
-2. Diagnose and finish automatic door traversal. The current server polling attempt is not yet verified end-to-end.
-3. Validate occupancy, capacity, cleanup and route isolation in a working Play session with multiple players.
+2. Add repeatable Play-mode integration coverage for capacity rejection, blocked cross-route doors, respawn recovery and cleanup.
+3. Validate occupancy, capacity, cleanup and route isolation in a working multi-player Play session.
 4. Review room geometry, marker orientation, door clearance, lighting and prop collisions visually.
 5. Profile frame time and script cost on representative low-end hardware before making optimization claims.
