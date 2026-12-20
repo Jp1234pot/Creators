@@ -68,3 +68,15 @@ Geometry is a functional first-pass blockout, not final art. The classroom has t
 - Added `ExpeditionLifecycleTests`. In the current one-client Rustudio Play session, **11/11 exercised checks passed**, including start-room creation, route assignment, initial occupancy, duplicate-session rejection, cross-team route rejection, respawn recovery, and shutdown cleanup.
 - The test suite supports a two-player branch, but it was **not exercised** because the current Play session had only one connected player. Concurrent multi-player route isolation remains unverified.
 - No matchmaking, lobby UI, party invitation flow, or Roblox `Teams` instances have been added. The current place has no existing lobby/team implementation. The intended integration point is a trusted server lobby/controller calling `StartExpedition` with its validated player roster.
+
+
+## Expedition lobby
+
+- Added a server-authoritative party lobby using `ReplicatedStorage/RoomSystem/Remotes/ExpeditionLobby`.
+- The server owns party membership, leader identity, invitation state, readiness, and expedition launch. Clients send action requests only; they cannot submit a roster or assign routes.
+- Party leaders can invite connected players by user ID. Invitations expire after 45 seconds and require explicit acceptance. Party size is currently capped at four, and non-leader members must mark themselves ready before launch.
+- Leadership transfers to a remaining member when the leader leaves. Player departure removes party membership and invalidates invitations sent by the departing player.
+- The lobby launches through `ExpeditionService.StartExpedition`; party membership is cleared only after the expedition service accepts the roster.
+- Added a mobile-friendly `ExpeditionLobbyClient` ScreenGui with create, invite, accept/decline, ready, start and leave controls.
+- The new server service and client UI both compile with the Rustudio Luau compiler. The server bootstrap emitted its readiness message in Play mode. Full invitation acceptance and multi-client party-to-expedition flow have **not** been runtime-verified because only one client is available in the current session.
+- The current lobby is a foundational in-session party flow, not matchmaking, persistent parties, cross-server invitations, or a finished lobby-world experience.
