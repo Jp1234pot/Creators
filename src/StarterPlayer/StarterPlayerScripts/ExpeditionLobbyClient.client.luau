@@ -12,12 +12,12 @@ local Panel = Instance.new("Frame")
 Panel.Name = "Panel"
 Panel.AnchorPoint = Vector2.new(0.5,0.5)
 Panel.Position = UDim2.fromScale(0.5,0.5)
-Panel.Size = UDim2.new(0.9,0,0,470)
+Panel.Size = UDim2.new(0.9,0,0,570)
 Panel.BackgroundColor3 = Color3.fromRGB(25,29,28)
 Panel.BorderSizePixel = 0
 Panel.Parent = Gui
 local Constraint = Instance.new("UISizeConstraint")
-Constraint.MaxSize = Vector2.new(440,470)
+Constraint.MaxSize = Vector2.new(440,570)
 Constraint.MinSize = Vector2.new(280,320)
 Constraint.Parent = Panel
 local Corner = Instance.new("UICorner")
@@ -100,7 +100,7 @@ local function refresh()
    if candidate~=LocalPlayer then
     local member=false
     for _, data in ipairs(Party.Members) do if data.UserId==candidate.UserId then member=true break end end
-    if not member then
+    if not member and #InviteButtons < 3 then
      local target=candidate
      local b=button("Invite_"..tostring(target.UserId),"Invite "..target.DisplayName,13+#InviteButtons,function()
       Remote:FireServer({Action="Invite",TargetUserId=target.UserId})
